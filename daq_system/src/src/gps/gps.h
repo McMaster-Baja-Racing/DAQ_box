@@ -24,11 +24,11 @@ extern uint16_t GPS_year;
 extern uint32_t gpsTimer;
 
 //extern bool gps_goodmessage;
-extern bool gps_timesend;
+extern bool GPS_timesend;
 extern bool EN_GPS;
-extern bool gps_active;
+extern bool GPS_active;
 
-extern float gps_speed;
+extern float GPS_speed;
 
 // Function Declarations
 void timezoneAdjust(uint16_t &year, uint8_t &month, uint8_t &day, uint8_t &hour);

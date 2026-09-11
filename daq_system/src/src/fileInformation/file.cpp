@@ -90,7 +90,7 @@ void handleInputButton() {
     if (inputButton.fallingEdge()) {
         Serial.print("Button Pressed: ");
 
-        if (gps_active) {
+        if (GPS_active) {
             HUD_SHOW =
                 (HUD_SHOW + 1) % HUD_MODES;  // Cycle through the HUD modes
             Serial.print(" Mode = ");

@@ -14,25 +14,44 @@ SFE_UBLOX_GNSS_SERIAL myGNSS;
 // serial pins on 7/8
 
 // Initializations
+uint8_t GPS_fixType = 0;
+
 uint8_t GPS_month = 1;
 uint8_t GPS_day = 1;
 uint8_t GPS_hour = 1;
 uint8_t GPS_minute = 30;
 uint8_t GPS_seconds = 25;
-
 uint16_t GPS_year = 2026;
+
+float GPS_speed = 0.0f;
+float GPS_latRaw = 0.0f;
+float GPS_headingRaw = 0.0f;
+float GPS_longRaw = 0.0f;
 
 uint32_t gpsTimer = millis();
 
-bool gps_timesend = false;
+bool GPS_timesend = false;
 bool EN_GPS = true;
-bool gps_active = false;
+bool GPS_active = false;
 
-float gps_speed = 0.0f;
 
 volatile bool newGPSData = false;
 
 void gpsPVTCallback(UBX_NAV_PVT_data_t *pvt) {
+    GPS_fixType = pvt->fixType;
+
+    GPS_month = pvt->month;
+    GPS_day = pvt->day;
+    GPS_hour = pvt->hour;
+    GPS_minute = pvt->min;
+    GPS_seconds = pvt->sec;
+    GPS_year = pvt->year;
+
+    GPS_latRaw = pvt->lat;
+    GPS_longRaw = pvt->lon;
+    GPS_headingRaw = pvt->headMot;
+    GPS_speed = pvt->gSpeed;
+
     newGPSData = true;
 }
 
@@ -75,7 +94,7 @@ void dateTime(uint16_t* date, uint16_t* time) {
     uint16_t year;
     uint8_t month, day, hour, minute, second;
 
-    if (gps_active) {
+    if (GPS_active) {
         year = myGNSS.packetUBXNAVPVT->data.year;
         month = myGNSS.packetUBXNAVPVT->data.month;
         day = myGNSS.packetUBXNAVPVT->data.day;
@@ -100,16 +119,16 @@ void dateTime(uint16_t* date, uint16_t* time) {
 
 // TODO: Cleanup this function
 void handleGPS() {
-    uint8_t fixType = myGNSS.getFixType();
+    uint8_t fixType = GPS_fixType;
 
-    GPS_year = myGNSS.getYear();
+    /*GPS_year = myGNSS.getYear();
     GPS_month = myGNSS.getMonth();
     GPS_day = myGNSS.getDay();
     GPS_hour = myGNSS.getHour();
     GPS_minute = myGNSS.getMinute();
-    GPS_seconds = myGNSS.getSecond();
+    GPS_seconds = myGNSS.getSecond();*/
 
-    gps_timesend = true;
+    GPS_timesend = true;
     if (ENABLE_PROFILING) {
         Serial.printf("\t\t%d: getFixType\n", millis());
     }
@@ -118,7 +137,7 @@ void handleGPS() {
         Serial.printf("\t\t%d: if hasFix\n", millis());
     }
     if (hasFix) {
-        if (gps_active == false) {
+        if (GPS_active == false) {
             if (ENABLE_PROFILING) {
                 Serial.printf("\t\t%d: updateGPSStatus\n", millis());
             }
@@ -137,17 +156,17 @@ void handleGPS() {
             delay(1000);
             statusLED = true;
         }
-        gps_active = true;
+        GPS_active = true;
     }
 }
 
 void gpsData() {
-    if (EN_GPS && gps_timesend && gps_active) {
+    if (EN_GPS && GPS_timesend && GPS_active) {
         float lat = (float)myGNSS.getLatitude() * 0.0000001;
         float lon = (float)myGNSS.getLongitude() * 0.0000001;
         float heading = (float)myGNSS.getHeading() * 0.00001;
         // speed in mm/s to km/h
-        gps_speed = myGNSS.getGroundSpeed() * 0.0036;
+        GPS_speed = myGNSS.getGroundSpeed() * 0.0036;
 
         // Convert latitude and longitude to DDMM.MMMM format because that's
         // what the old library did And that's what the bin parser library
@@ -173,13 +192,13 @@ void gpsData() {
 
         // GPS speed is in mm/s, convert to km/h
 
-        buffPush(GPS_SPEED, gps_speed);
+        buffPush(GPS_SPEED, GPS_speed);
 
         buffPush(GPS_DAYMONTHYEAR,
                  (unsigned long)((GPS_day << 16) + (GPS_month << 8) + (GPS_year % 100)));
         buffPush(GPS_SECONDMINUTEHOUR,
                  (unsigned long)((GPS_seconds << 16) + (GPS_minute << 8) + (GPS_hour)));
-        gps_timesend = false;
+        GPS_timesend = false;
     }
 }
 
@@ -198,23 +217,23 @@ void gps() {
         Serial.printf("\t%d: getPVT\n", millis());
     }
 
-    bool newInfo = myGNSS.getPVT(1);  // Continuously check for new GPS data.
+    //bool newInfo = myGNSS.getPVT(1);  // Continuously check for new GPS data.
 
-    if(!newInfo) {
-       //return;
-       Serial.println("no info");
-    }
-    else {
-        Serial.println("\nNEW INFO RECEIVED\n");
-    }
-
-    /*if(!newGPSData) {
+    /*if(!newInfo) {
        //return;
        Serial.println("no info");
     }
     else {
         Serial.println("\nNEW INFO RECEIVED\n");
     }*/
+
+    if(!newGPSData) {
+       //return;
+       Serial.println("no info");
+    }
+    else {
+        Serial.println("\nNEW INFO RECEIVED\n");
+    }
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
         Serial.printf("\t%d: handleGPS\n", millis());
     }

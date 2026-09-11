@@ -184,11 +184,11 @@ void loop() {
     // If we are using SD card but haven't created the data file yet
     if (USE_SD && !(bajaDataFast || bajaData)) {
         // If the GPS timeout has been reached
-        if (!gps_active && millis() > GPS_TIMEOUT_MILLIS) {
+        if (!GPS_active && millis() > GPS_TIMEOUT_MILLIS) {
             Serial.println("GPS Timed out, creating sequential file");
             createSequentialFile();
             updateFileStatus(FILE_STATUS_WRITING_SEQUENTIAL);
-        } else if (gps_active) {
+        } else if (GPS_active) {
             Serial.println("GPS Acquired, creating datetime file");
             createDateTimeFile(GPS_day, GPS_month, GPS_year, GPS_hour,
                                GPS_minute, GPS_seconds);

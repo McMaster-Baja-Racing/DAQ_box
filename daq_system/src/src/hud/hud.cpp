@@ -30,7 +30,7 @@ void setColour(int8_t edge) {
 void setHUD() {
   if (EN_HUD && millis() - ledTimer > LED_INTERVAL) {
     ledTimer = millis();
-    if (gps_active) {
+    if (GPS_active) {
       int numLED = 0;
       switch (HUD_SHOW) {
         case PRIM:
@@ -43,7 +43,7 @@ void setHUD() {
           numLED = map(brake_pres, 0, 1200, -1, 8);
           break;
         case GPS_S:
-          numLED = map(gps_speed, 5, 45, -1, 8);
+          numLED = map(GPS_speed, 5, 45, -1, 8);
           break;
           //TODO: fix this once battery check is merged in
         // case BATT_PERCENT:
