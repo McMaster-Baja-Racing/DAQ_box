@@ -23,6 +23,13 @@ uint8_t GPS_minute = 30;
 uint8_t GPS_seconds = 25;
 uint16_t GPS_year = 2026;
 
+uint16_t year_data = 0;
+uint8_t month_data = 1;
+uint8_t day_data = 1;
+uint8_t hour_data = 1;
+uint8_t min_data = 30;
+uint8_t sec_data = 25;
+
 float GPS_speed = 0.0f;
 float GPS_latRaw = 0.0f;
 float GPS_headingRaw = 0.0f;
@@ -40,12 +47,12 @@ volatile bool newGPSData = false;
 void gpsPVTCallback(UBX_NAV_PVT_data_t *pvt) {
     GPS_fixType = pvt->fixType;
 
-    GPS_month = pvt->month;
-    GPS_day = pvt->day;
-    GPS_hour = pvt->hour;
-    GPS_minute = pvt->min;
-    GPS_seconds = pvt->sec;
-    GPS_year = pvt->year;
+    month_data = pvt->month;
+    day_data = pvt->day;
+    hour_data = pvt->hour;
+    min_data = pvt->min;
+    sec_data = pvt->sec;
+    year_data = pvt->year;
 
     GPS_latRaw = pvt->lat;
     GPS_longRaw = pvt->lon;
@@ -120,18 +127,20 @@ void dateTime(uint16_t* date, uint16_t* time) {
 // TODO: Cleanup this function
 void handleGPS() {
     uint8_t fixType = GPS_fixType;
-
-    /*GPS_year = myGNSS.getYear();
-    GPS_month = myGNSS.getMonth();
-    GPS_day = myGNSS.getDay();
-    GPS_hour = myGNSS.getHour();
-    GPS_minute = myGNSS.getMinute();
-    GPS_seconds = myGNSS.getSecond();*/
-
-    GPS_timesend = true;
     if (ENABLE_PROFILING) {
         Serial.printf("\t\t%d: getFixType\n", millis());
     }
+
+    GPS_year = year_data;
+    GPS_month = month_data;
+    GPS_day = day_data;
+    GPS_hour = hour_data;
+    GPS_minute = min_data;
+    GPS_seconds = sec_data;
+    if (ENABLE_PROFILING) {
+        Serial.printf("\t\t%d: getTime\n", millis());
+    }
+    GPS_timesend = true;
     bool hasFix = (fixType == 2 || fixType == 3);  // 2D or better fix
     if (ENABLE_PROFILING) {
         Serial.printf("\t\t%d: if hasFix\n", millis());
@@ -225,8 +234,8 @@ void gps() {
     }
     else {
         Serial.println("\nNEW INFO RECEIVED\n");
-    }*/
-
+    }
+*/
     if(!newGPSData) {
        //return;
        Serial.println("no info");
