@@ -10,7 +10,7 @@
 #include "../hud/hud.h"
 #include "../sdCard/sdCard.h"
 #include "../statusLED/statusLED.h"
-SFE_UBLOX_GNSS_SERIAL myGNSS;
+SFE_UBLOX_GNSS myGNSS;
 // serial pins on 7/8
 
 // Initializations
@@ -58,6 +58,10 @@ void gpsPVTCallback(UBX_NAV_PVT_data_t *pvt) {
     GPS_longRaw = pvt->lon;
     GPS_headingRaw = pvt->headMot;
     GPS_speed = pvt->gSpeed;
+
+    Serial.println("CALLBACK FIRED");
+    Serial.println(pvt->fixType);
+
 
     newGPSData = true;
 }
@@ -126,17 +130,24 @@ void dateTime(uint16_t* date, uint16_t* time) {
 
 // TODO: Cleanup this function
 void handleGPS() {
-    uint8_t fixType = GPS_fixType;
+    //uint8_t fixType = GPS_fixType;
+    uint8_t fixType = myGNSS.getFixType();
     if (ENABLE_PROFILING) {
         Serial.printf("\t\t%d: getFixType\n", millis());
     }
 
-    GPS_year = year_data;
+    /*GPS_year = year_data;
     GPS_month = month_data;
     GPS_day = day_data;
     GPS_hour = hour_data;
     GPS_minute = min_data;
-    GPS_seconds = sec_data;
+    GPS_seconds = sec_data;*/
+    GPS_year = myGNSS.getYear();
+    GPS_month = myGNSS.getMonth();
+    GPS_day = myGNSS.getDay();
+    GPS_hour = myGNSS.getHour();
+    GPS_minute = myGNSS.getMinute();
+    GPS_seconds = myGNSS.getSecond();
     if (ENABLE_PROFILING) {
         Serial.printf("\t\t%d: getTime\n", millis());
     }
@@ -212,37 +223,37 @@ void gpsData() {
 }
 
 void gps() {
+    
+    /*myGNSS.checkUblox();
+    myGNSS.checkCallbacks();*/
 
-    myGNSS.checkUblox();
-    myGNSS.checkCallbacks();
-
-    if (millis() - gpsTimer < (GPS_INTERVAL - 1)) {
+    /*if (millis() - gpsTimer < (GPS_INTERVAL - 1)) {
         //return;
-    }
-
+    }*/
+    /*
     gpsTimer = millis();
 
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
         Serial.printf("\t%d: getPVT\n", millis());
     }
 
-    //bool newInfo = myGNSS.getPVT(1);  // Continuously check for new GPS data.
+    bool newInfo = myGNSS.getPVT();  // Continuously check for new GPS data.
 
-    /*if(!newInfo) {
+    if(!newInfo) {
        //return;
        Serial.println("no info");
     }
     else {
         Serial.println("\nNEW INFO RECEIVED\n");
     }
-*/
-    if(!newGPSData) {
+
+    /*if(!newGPSData) {
        //return;
        Serial.println("no info");
     }
     else {
         Serial.println("\nNEW INFO RECEIVED\n");
-    }
+    } //
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
         Serial.printf("\t%d: handleGPS\n", millis());
     }
@@ -250,5 +261,28 @@ void gps() {
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
         Serial.printf("\t%d: gpsData\n", millis());
     }
-    gpsData();
+    gpsData(); */
+    
+    static uint32_t lastPrint = 0;
+    static uint32_t pvtCount = 0;
+
+    bool newInfo = myGNSS.getPVT();
+
+    if (newInfo) {
+        pvtCount++;
+
+        handleGPS();
+        gpsData();
+    }
+
+    // Print once every second
+    if (millis() - lastPrint >= 1000) {
+        lastPrint = millis();
+
+        Serial.print("PVT packets/sec: ");
+        Serial.println(pvtCount);
+
+        pvtCount = 0;
+    }
+
 }

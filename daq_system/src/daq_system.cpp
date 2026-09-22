@@ -12,6 +12,8 @@
 #include "src/statusLED/statusLED.h"
 #include "src/strainData/strain.h"
 
+
+
 void setup() {
     Serial.begin(115200);
 
@@ -44,11 +46,10 @@ void setup() {
         updateGPSStatus(GPS_STATUS_NO_FIX);
         delay(1000);
         Serial.println("GPS serial started");
-        bool sfasd = myGNSS.getPVT();
         Serial.println(myGNSS.setUART1Output(COM_TYPE_UBX));
         Serial.println(myGNSS.setNavigationFrequency(10));  // the gps runs 10hz - no, gavin
         Serial.println(myGNSS.setAutoPVT(true));            // automatic PVT updates
-        myGNSS.setAutoPVTcallbackPtr(&gpsPVTCallback);
+        //Serial.println(myGNSS.setAutoPVTcallbackPtr(&gpsPVTCallback));
         //try setting max wait 
         Serial.println(myGNSS
             .saveConfiguration());  // Save the current settings to flash and BBR
@@ -87,9 +88,31 @@ void setup() {
     digitalWrite(STATUS_PIN, LOW);
 
     delay(1000);
+
+    /*Serial.begin(115200);
+    delay(1000);
+
+    Serial.println("Starting GNSS test...");
+
+    GPSSerial.begin(38400);
+    delay(100);
+
+    if (!myGNSS.begin(GPSSerial))
+    {
+        Serial.println("GNSS begin FAILED");
+        while (1);
+    }
+
+    Serial.println("GNSS begin OK");
+
+    Serial.println(myGNSS.setUART1Output(COM_TYPE_UBX));
+    Serial.println(myGNSS.setNavigationFrequency(10));  // the gps runs 10hz - no, gavin
+    Serial.println(myGNSS.setAutoPVT(true));*/
+
 }
 
 void loop() {
+    
     if (ENABLE_PROFILING) {
         Serial.printf("%d: New loop\n", millis());
     }
@@ -216,5 +239,19 @@ void loop() {
     if (millis() - sdTimer > (SD_INTERVAL - 1)) {
         sdTimer = millis();
         sdSend();
+    }
+
+    static unsigned long lastPrint = 0;
+    static unsigned long loopCount = 0;
+
+    loopCount++;
+
+    if (millis() - lastPrint >= 1000) {
+        Serial.print("Main loop frequency: ");
+        Serial.print(loopCount);
+        Serial.println(" Hz");
+
+        loopCount = 0;
+        lastPrint = millis();
     }
 }
