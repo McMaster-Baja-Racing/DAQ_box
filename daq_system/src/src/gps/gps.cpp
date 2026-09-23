@@ -230,7 +230,9 @@ void gps() {
     /*if (millis() - gpsTimer < (GPS_INTERVAL - 1)) {
         //return;
     }*/
-    /*
+
+    //static u_int32_t pvt = 0;
+    
     gpsTimer = millis();
 
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
@@ -241,10 +243,11 @@ void gps() {
 
     if(!newInfo) {
        //return;
-       Serial.println("no info");
+       
     }
     else {
         Serial.println("\nNEW INFO RECEIVED\n");
+        //pvt++;
     }
 
     /*if(!newGPSData) {
@@ -253,7 +256,7 @@ void gps() {
     }
     else {
         Serial.println("\nNEW INFO RECEIVED\n");
-    } //
+    } */
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
         Serial.printf("\t%d: handleGPS\n", millis());
     }
@@ -261,9 +264,9 @@ void gps() {
     if (ENABLE_PROFILING || ENABLE_GPS_PROFILING) {
         Serial.printf("\t%d: gpsData\n", millis());
     }
-    gpsData(); */
+    gpsData(); 
     
-    static uint32_t lastPrint = 0;
+    /*static uint32_t lastPrint = 0;
     static uint32_t pvtCount = 0;
 
     bool newInfo = myGNSS.getPVT();
@@ -283,6 +286,6 @@ void gps() {
         Serial.println(pvtCount);
 
         pvtCount = 0;
-    }
+    }*/
 
 }
