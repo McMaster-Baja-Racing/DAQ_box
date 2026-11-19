@@ -254,7 +254,7 @@ void loop() {
         loopCount = 0;
         lastPrint = millis();
 
-        //printSDStats();
+        printSDStats();
     }
 
 }

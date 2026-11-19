@@ -196,7 +196,8 @@ void buffPush(int id, unsigned long tempData) {
 
   // If the file is open for writing, attempt to push to the buffer and error if it is unsuccessful
   if ((bajaDataFast || bajaData) && !(*savingBuff).push(temp)) {
-    Serial.println("Lost Data; savingBuff Size = " + String((*savingBuff).size()) + "; sdBuff Size = " + String((*sdBuff).size()));
+    //Serial.println("Lost Data; savingBuff Size = " + String((*savingBuff).size()) + "; sdBuff Size = " + String((*sdBuff).size()));
+    lostDataCount++;
   }
 
   //Serial.println("Time: " + String(temp.timeStamp_typ) + " ID: " + String(id) + " Data: " + String(tempData));

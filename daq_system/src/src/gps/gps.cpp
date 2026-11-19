@@ -242,12 +242,11 @@ void gps() {
     bool newInfo = myGNSS.getPVT();  // Continuously check for new GPS data.
 
     if(!newInfo) {
-       //return;
-       Serial.println("\nno new info\n");
+       return;
        
     }
     else {
-        Serial.println("\nNEW INFO RECEIVED\n");
+        //Serial.println("\nNEW INFO RECEIVED\n");
         //pvt++;
     }
 
