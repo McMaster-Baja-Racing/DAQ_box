@@ -243,6 +243,7 @@ void gps() {
 
     if(!newInfo) {
        //return;
+       Serial.println("\nno new info\n");
        
     }
     else {

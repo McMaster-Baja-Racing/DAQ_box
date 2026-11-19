@@ -246,12 +246,15 @@ void loop() {
 
     loopCount++;
 
-    if (millis() - lastPrint >= 1000) {
+    if (millis() - lastPrint >= 5000) {
         Serial.print("Main loop frequency: ");
         Serial.print(loopCount);
         Serial.println(" Hz");
 
         loopCount = 0;
         lastPrint = millis();
+
+        //printSDStats();
     }
+
 }

@@ -40,3 +40,5 @@ void sdSend();
 void buffPush(int id, float tempData);
 
 void buffPush(int id, unsigned long tempData);
+
+void printSDStats();
