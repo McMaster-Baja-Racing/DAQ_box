@@ -232,7 +232,7 @@ void printSDStats() {
     Serial.print("Current SD buffer: ");
     Serial.println(sdBuff->size());
 
-    Serial.print("Max SD write (ms): ");
+    Serial.print("Max SD write (us): ");
     Serial.println(maxWriteFast);
 
     Serial.print("Max SD flush (ms): ");

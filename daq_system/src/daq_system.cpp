@@ -126,10 +126,13 @@ void loop() {
     handleInputButton();
 
     //-------------RPM Calculations-------------------
-    if (ENABLE_PROFILING) {
-        Serial.printf("%d: rpmCalc\n", millis());
+    if (millis() - rpmTimer > (RPM_INTERVAL - 1)) {
+        if (ENABLE_PROFILING) {
+            Serial.printf("%d: rpmCalc\n", millis());
+        }
+        rpmCalc();
     }
-    rpmCalc();
+
 
     //-------------Battery Check---------------
     if (ENABLE_PROFILING) {
