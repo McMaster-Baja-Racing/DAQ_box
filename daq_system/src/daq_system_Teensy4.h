@@ -26,7 +26,7 @@ bool EN_SUS4 = false;
 #define STRAIN_INTERVAL 10
 #define SUS_INTERVAL 5
 #define TEMP_INTERVAL 500
-#define RPM_INTERVAL 50
+#define RPM_INTERVAL 5000
 
 // Time until the program stops waiting for GPS fix and writes to default filename
 #define GPS_TIMEOUT_MILLIS (15 * 1000)

@@ -127,6 +127,7 @@ void loop() {
 
     //-------------RPM Calculations-------------------
     if (millis() - rpmTimer > (RPM_INTERVAL - 1)) {
+        rpmTimer = millis();
         if (ENABLE_PROFILING) {
             Serial.printf("%d: rpmCalc\n", millis());
         }

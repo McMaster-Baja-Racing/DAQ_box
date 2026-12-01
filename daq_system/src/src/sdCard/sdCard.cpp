@@ -31,12 +31,19 @@ static uint32_t sdTimeouts = 0;
 static uint32_t maxSdSendTime = 0;
 static uint32_t maxSdWriteTime = 0;
 static uint32_t maxSavingSize = 81920;
+static uint32_t sdSendCalls = 0;
+static uint32_t bufferSwaps = 0;
+static uint32_t popCalls = 0;
+static uint32_t lastFailedBufferSize = 0;
+
+
 // Function Definitions
 void sdSend() {
-
-  uint32_t startTime = micros();
+  sdSendCalls++;
+  uint32_t startTime = millis();
   // If the file is open in one of our readers (fast/slow)
   if (bajaDataFast || bajaData) {
+    bufferSwaps++;
     // swap the buffers to load the data to the SD card
     if (savingBuff == &buff1) {
       savingBuff = &buff2;
@@ -62,8 +69,10 @@ void sdSend() {
         sdTimeouts++;
         break;
       }
-
-      (*sdBuff).pop(sdTemp[counter]);
+      
+      if ((*sdBuff).pop(sdTemp[counter])) {
+        popCalls++;
+      }
 
       if (counter >= 7) {
         // Profiled write: measure micros for fast vs slow backend
@@ -158,10 +167,14 @@ void buffPush(int id, float tempData) {
   temp.timeStamp_typ = (time << 6) | id;
   temp.data_float = tempData;
  
+  // PROBLEM AREA
   // If the file is open for writing, attempt to push to the buffer and error if it is unsuccessful
   if ((bajaDataFast || bajaData) && !(*savingBuff).push(temp)) {
     //Serial.println("Lost Data; savingBuff Size = " + String((*savingBuff).size()) + "; sdBuff Size = " + String((*sdBuff).size()));
     lostDataCount++;
+
+    lastFailedBufferSize = savingBuff->size();
+
   } 
 
   //debugging code to prove that the problem existed in the sdsend
@@ -194,10 +207,13 @@ void buffPush(int id, unsigned long tempData) {
   temp.timeStamp_typ = (millis() << 6) | id;
   temp.data_long = tempData;
 
+  //PROBLEM AREA
   // If the file is open for writing, attempt to push to the buffer and error if it is unsuccessful
   if ((bajaDataFast || bajaData) && !(*savingBuff).push(temp)) {
     //Serial.println("Lost Data; savingBuff Size = " + String((*savingBuff).size()) + "; sdBuff Size = " + String((*sdBuff).size()));
     lostDataCount++;
+
+    lastFailedBufferSize = savingBuff->size();
   }
 
   //Serial.println("Time: " + String(temp.timeStamp_typ) + " ID: " + String(id) + " Data: " + String(tempData));
@@ -220,26 +236,41 @@ void printSDStats() {
     Serial.print("SD timeouts: ");
     Serial.println(sdTimeouts);
 
-    Serial.print("Max saving buffer: ");
-    Serial.println(maxSavingSize);
+    //Serial.print("Max saving buffer: ");
+    //Serial.println(maxSavingSize);
 
-    Serial.print("Max sdSend time (us): ");
+    Serial.print("Max sdSend time (ms): ");
     Serial.println(maxSdSendTime);
-
-    Serial.print("Current saving buffer: ");
-    Serial.println(savingBuff->size());
-
-    Serial.print("Current SD buffer: ");
-    Serial.println(sdBuff->size());
 
     Serial.print("Max SD write (us): ");
     Serial.println(maxWriteFast);
 
-    Serial.print("Max SD flush (ms): ");
+    Serial.print("Max SD flush (us): ");
     Serial.println(maxFlushFast);
 
-    Serial.print("Max SD sync (ms): ");
+    Serial.print("Max SD sync (us): ");
     Serial.println(maxSyncFast);
 
+    
+    Serial.print("Buffer 1 size: ");
+    Serial.println(buff1.size());
+    
+    Serial.print("Buffer 2 size: ");
+    Serial.println(buff2.size());
+    
+    Serial.print("Saving Buffer: ");
+    Serial.println(savingBuff == &buff1 ? 1 : 2);
+
+    Serial.print("SD Buffer: ");
+    Serial.println(sdBuff == &buff1 ? 1 : 2);
+
+    Serial.print("sdSend() Calls: ");
+    Serial.println(sdSendCalls);
+
+    Serial.print("Buffer Swaps: ");
+    Serial.println(bufferSwaps);
+
+    Serial.print("Pop Count: ");
+    Serial.println(popCalls);
     Serial.println("====================");
 }
